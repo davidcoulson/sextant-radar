@@ -1,4 +1,4 @@
-# Sextant Radar
+# Sextant: Radar
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=davidcoulson&repository=sextant-radar&category=integration)
 
@@ -15,9 +15,9 @@ counted in `sensor.sextant_untracked_people`.
 ## Install
 
 1. In the **Marketplace**, open **⋮ → Custom repositories**, add `https://github.com/davidcoulson/sextant-radar` as an
-   **Integration** and download **Sextant Radar**.
+   **Integration** and download **Sextant: Radar**.
 2. Restart Home Assistant.
-3. Add **Sextant Radar** under **Settings → Devices & services → Add integration**.
+3. Add **Sextant: Radar** under **Settings → Devices & services → Add integration**.
 4. Reload any open browser tab, or restart the companion app.
 
 Until the Sextant it needs is running, setup waits and **Settings → Repairs** says what to do. Sextant keeps doing the
@@ -34,7 +34,7 @@ To change its code without a restart, call Sextant's `sextant.reload_code` actio
 ## Disabling or removing
 
 **Remove** the integration to give the radar work back to Sextant, including the untracked people sensor with its
-history. A **disabled** Sextant Radar still counts as yours: Sextant then does no radar work until you enable or remove
+history. A **disabled** Sextant: Radar still counts as yours: Sextant then does no radar work until you enable or remove
 it.
 
 ## Problems and source

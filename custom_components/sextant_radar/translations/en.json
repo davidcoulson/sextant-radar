@@ -2,27 +2,27 @@
   "config": {
     "step": {
       "user": {
-        "title": "Sextant Radar",
-        "description": "Add Sextant Radar, which puts mmWave sensors on Sextant's plan: where people stand, who is not carrying a phone, and which rooms are occupied. It needs Sextant, and there is nothing to fill in."
+        "title": "Sextant: Radar",
+        "description": "Add Sextant: Radar, which puts mmWave sensors on Sextant's plan: where people stand, who is not carrying a phone, and which rooms are occupied. It needs Sextant, and there is nothing to fill in."
       }
     }
   },
   "issues": {
     "needs_missing": {
-      "title": "Sextant Radar needs {name}",
+      "title": "Sextant: Radar needs {name}",
       "description": "{name} is not set up, or it is disabled. Install it from the Marketplace if it is not there yet ([its page on GitHub]({url})), then add or enable it under Settings > Devices & services."
     },
     "needs_too_old": {
-      "title": "Sextant Radar needs a newer {name}",
-      "description": "Sextant Radar needs {name} {minimum} or later. Update it from the Marketplace ([its page on GitHub]({url})). The version there is now: {installed}"
+      "title": "Sextant: Radar needs a newer {name}",
+      "description": "Sextant: Radar needs {name} {minimum} or later. Update it from the Marketplace ([its page on GitHub]({url})). The version there is now: {installed}"
     },
     "needs_not_loaded": {
-      "title": "Sextant Radar needs a restart",
-      "description": "Sextant Radar needs {name} {minimum} or later, which is downloaded but not running yet. Restart Home Assistant to load it."
+      "title": "Sextant: Radar needs a restart",
+      "description": "Sextant: Radar needs {name} {minimum} or later, which is downloaded but not running yet. Restart Home Assistant to load it."
     },
     "needs_too_new": {
-      "title": "Sextant Radar needs an update",
-      "description": "{name} {installed} is newer than this version of Sextant Radar can work with. Update Sextant Radar from the Marketplace."
+      "title": "Sextant: Radar needs an update",
+      "description": "{name} {installed} is newer than this version of Sextant: Radar can work with. Update Sextant: Radar from the Marketplace."
     }
   }
 }
