@@ -1,6 +1,6 @@
 {
-  "name": "Sextant: Radar",
+  "name": "PitterPatter: Radar",
   "zip_release": true,
-  "filename": "sextant_radar.zip",
+  "filename": "pitterpatter_radar.zip",
   "homeassistant": "2026.10.0"
 }

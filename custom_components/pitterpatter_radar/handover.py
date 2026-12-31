@@ -1,4 +1,4 @@
-"""Taking the untracked people sensor over from Sextant, and giving it back.
+"""Taking the untracked people sensor over from PitterPatter, and giving it back.
 
 Its registry entry is moved, never made again: the entity id, its history and the user's own changes hang on it.
 """
@@ -22,7 +22,7 @@ def _move(hass, old: str, new: str, entry_id: str) -> None:
 
 
 async def take_over(hass, entry) -> None:
-    """Make Sextant's sensor this entry's, before its own is added: that then finds its old entry."""
+    """Make PitterPatter's sensor this entry's, before its own is added: that then finds its old entry."""
     if _registered(hass, PARENT):
         # First: the registry refuses to move an entity that is loaded.
         await link.release_entities(hass, [ENTITY_ID])
@@ -31,7 +31,7 @@ async def take_over(hass, entry) -> None:
 
 @callback
 def give_back(hass) -> None:
-    """Make it Sextant's again. It hears of this entry's removal by itself, and then makes the sensor."""
-    # Without a Sextant entry it stays, and Home Assistant deletes it with this one's.
+    """Make it PitterPatter's again. It hears of this entry's removal by itself, and then makes the sensor."""
+    # Without a PitterPatter entry it stays, and Home Assistant deletes it with this one's.
     for parent in hass.config_entries.async_entries(PARENT)[:1]:
         _move(hass, DOMAIN, PARENT, parent.entry_id)

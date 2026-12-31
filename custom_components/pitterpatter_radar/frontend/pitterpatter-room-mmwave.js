@@ -1,5 +1,5 @@
-// A room's mmWave settings, as room options (sextant-addons.js).
-import { register } from "./sextant-register.js";
+// A room's mmWave settings, as room options (pitterpatter-addons.js).
+import { register } from "./pitterpatter-register.js";
 
 register("roomOptions", {
   id: "mmwave",
@@ -9,7 +9,7 @@ register("roomOptions", {
         </div>
         <div class="row">
           ${ui.uiSelect({ label: "Presence sensor", value: room.presence_entity || "", options: [{ value: "", label: "none" },
-            ...Object.values(hass?.states || {}).filter((s) => s.entity_id.startsWith("binary_sensor.") && ["occupancy", "presence", "motion"].includes(s.attributes?.device_class) && !s.entity_id.endsWith("_sextant_occupancy"))
+            ...Object.values(hass?.states || {}).filter((s) => s.entity_id.startsWith("binary_sensor.") && ["occupancy", "presence", "motion"].includes(s.attributes?.device_class) && !s.entity_id.endsWith("_pitterpatter_occupancy"))
               .map((s) => ({ value: s.entity_id, label: s.attributes.friendly_name || s.entity_id })).sort((a, b) => a.label.localeCompare(b.label))],
             onChange: (v) => edit("presence_entity", v || undefined), style: "flex: 1" })}
         </div>

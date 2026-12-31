@@ -1,5 +1,5 @@
-// mmWave sensors and their targets on the map, as layers (sextant-addons.js).
-import { register } from "./sextant-register.js";
+// mmWave sensors and their targets on the map, as layers (pitterpatter-addons.js).
+import { register } from "./pitterpatter-register.js";
 const PX_PER_M_FALLBACK = 40;   // the map's, when a floor has no scale
 
 const RADAR_SIZE = 11;           // an mmWave sensor's marker
@@ -100,7 +100,7 @@ function drawRadars(ctx, m) {
   });
 }
 
-/** Live: a target no tracked thing accounts for, as a hollow marker - someone Sextant has no device for. */
+/** Live: a target no tracked thing accounts for, as a hollow marker - someone PitterPatter has no device for. */
 function drawTargets(ctx, m) {
   const k = m.k;
   for (const t of m.data || []) {
@@ -167,7 +167,7 @@ register("layers", {
   list: "radars", kind: "radar", radius: () => RADAR_SIZE * 1.3, itemId: (r) => r.radar_id,
 });
 register("layers", {
-  id: "radar_targets", order: 30, place: "live", modes: ["live"], draw: drawTargets,
+  id: "radar_targets", order: 30, place: "live", modes: ["live"], expert: true, draw: drawTargets,
   live: ({ positions, floor }) => (positions?.radar_targets || []).filter((t) => t.floor === floor),
 });
 register("layers", { id: "radar_live", order: 31, place: "live", modes: ["edit"], draw: drawLive });

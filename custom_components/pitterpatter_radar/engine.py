@@ -1,6 +1,6 @@
 """The mmWave radars: reading them on their own clock, following what they see, and pairing it with the things.
 
-Moved from Sextant's group_radar.py. The core is reached through link.py only."""
+Moved from PitterPatter's group_radar.py. The core is reached through link.py only."""
 import asyncio
 import functools
 import logging
@@ -22,12 +22,12 @@ _LOGGER = logging.getLogger(__name__)
 #
 # A floor's "radars" are placed on the Edit page: {"radar_id", "device_id",
 # "cords", "heading", "flip", "height_m", "room", "mount", "z_ref"}. On its
-# own clock (_radar_loop, every mmwave_tick_s), Sextant reads every placed
+# own clock (_radar_loop, every mmwave_tick_s), PitterPatter reads every placed
 # radar's targets, puts them on the plan, drops the ones in a no-go area,
 # merges the ones two radars see of one person, follows them as tracks
 # (radars.Tracker: smoothed, verified, held), and pairs them with the
 # things whose Bluetooth fix (last cycle's "raw") is nearest. A paired
-# thing is placed on its track; an unpaired track is someone Sextant has
+# thing is placed on its track; an unpaired track is someone PitterPatter has
 # no device for. A room with a track in it is occupied (link.room_presence).
 
 RADAR_SPECS_TTL_S = 60.0
@@ -194,8 +194,8 @@ async def _radar_loop(hass):
     """Read the radars on their own clock, every mmwave_tick_s: a person
     crossing a room is a different thing to watch than a phone's Bluetooth
     fix, and the 15 s cycle would show every third step. Idles while no
-    radar is placed, and while Sextant is not set up."""
-    tick, placed = RADAR_IDLE_S, False   # while Sextant is away, as at the last look
+    radar is placed, and while PitterPatter is not set up."""
+    tick, placed = RADAR_IDLE_S, False   # while PitterPatter is away, as at the last look
     while True:
         try:
             if link.core(hass) is not None:
@@ -417,7 +417,7 @@ async def _radar_auto_pins(hass, floors, targets, rows, now, seen_by):
 async def _add_auto_pin(hass, ent, target, api, frame):
     """Ask the core for an automatic location pin at a radar target. False when it
     takes none: too few recent cycles, a recent pin that close, or a moved floor."""
-    if link.core(hass) is not api:   # Sextant was reloaded at an earlier pin: its numbers start again
+    if link.core(hass) is not api:   # PitterPatter was reloaded at an earlier pin: its numbers start again
         return False
     x, y = target["cords"]
     # Nothing from before the radar saw them settle here: that is ``since``.

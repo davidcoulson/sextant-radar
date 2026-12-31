@@ -1,7 +1,7 @@
-"""Sextant: Radar, an add-on to Sextant.
+"""PitterPatter: Radar, an add-on to PitterPatter.
 
-It imports nothing from Sextant: link.py asks the object in hass.data["sextant"]["api"], fetched anew each time,
-so a reload of Sextant's code never leaves it holding the old one.
+It imports nothing from PitterPatter: link.py asks the object in hass.data["pitterpatter"]["api"], fetched anew each time,
+so a reload of PitterPatter's code never leaves it holding the old one.
 """
 import asyncio
 import json
@@ -17,7 +17,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from . import commands, engine, handover, link, requires, resources
-from .const import DOMAIN, INTERFACES, MIN_SEXTANT, PARENT, PARENT_NAME, PARENT_URL, ROOMS_UNTIL
+from .const import DOMAIN, INTERFACES, MIN_PITTERPATTER, PARENT, PARENT_NAME, PARENT_URL, ROOMS_UNTIL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,27 +33,27 @@ def _parent_entries(hass) -> list:
 
 
 async def check_parent(hass) -> bool:
-    """Whether a Sextant this add-on can use is running; when not, Repairs says what to do about it."""
+    """Whether a PitterPatter this add-on can use is running; when not, Repairs says what to do about it."""
     # Read first, so nothing changes between the verdict and what the caller does with it.
     on_disk = await hass.async_add_executor_job(
         requires.read_manifest_version, hass.config.path(f"custom_components/{PARENT}/manifest.json"))
     entries, api = _parent_entries(hass), link.core(hass)
     if not entries:
         state = "missing"
-    # By its state, not the flag "sextant_reloading": that is still set when hot_reload fires.
+    # By its state, not the flag "pitterpatter_reloading": that is still set when hot_reload fires.
     elif not any(entry.state is ConfigEntryState.LOADED for entry in entries):
         return False   # starting, or failed, which Home Assistant shows itself: the notice stays as it is
     elif api is not None and api.interface > max(INTERFACES):
         state = "too_new"
-    elif (api is None or api.interface not in INTERFACES or requires.verdict(True, api.release, MIN_SEXTANT) != "ok"
+    elif (api is None or api.interface not in INTERFACES or requires.verdict(True, api.release, MIN_PITTERPATTER) != "ok"
           or not link.usable(api)):
         have = requires.parse_version(on_disk)
         # The update is there but the old code still runs: updating again would not help.
-        state = "not_loaded" if have is not None and have >= requires.parse_version(MIN_SEXTANT) else "too_old"
+        state = "not_loaded" if have is not None and have >= requires.parse_version(MIN_PITTERPATTER) else "too_old"
     else:
         state = "ok"
     return requires.report(hass, domain=DOMAIN, needs=PARENT, name=PARENT_NAME, url=PARENT_URL, state=state,
-                           installed=on_disk if api is None else api.release, minimum=MIN_SEXTANT)
+                           installed=on_disk if api is None else api.release, minimum=MIN_PITTERPATTER)
 
 
 def _clear_marketplace_restart(hass) -> None:
@@ -73,7 +73,7 @@ def _register(hass, api, state: dict, entry) -> None:
 
     link.register(api, keep, adjust_fix=partial(engine.adjust_fix, hass), forget=engine.forget,
                   floor_moved=engine.floor_moved, radar_targets=lambda: engine.fresh_targets(time.time()),
-                  commands={"sextant/radar/devices": commands.devices, "sextant/radar/targets": commands.targets})
+                  commands={"pitterpatter/radar/devices": commands.devices, "pitterpatter/radar/targets": commands.targets})
 
 
 # How long the rooms keep the radars' last word over a reload of this add-on, when no reading follows.
@@ -115,9 +115,10 @@ async def _stop(hass, *, keep_rooms: bool = False) -> None:
 
 
 async def async_setup_entry(hass, entry) -> bool:
-    """Set up, or wait for Sextant: Home Assistant tries again by itself."""
+    """Set up, or wait for PitterPatter: Home Assistant tries again by itself."""
     if not await check_parent(hass):
-        raise ConfigEntryNotReady("Waiting for a Sextant that this version can use; if Sextant is running, see Repairs")
+        raise ConfigEntryNotReady("Waiting for a PitterPatter that this version can use; if PitterPatter is running, see Repairs")
+    await hass.data["pitterpatter"]["api"].take_over(DOMAIN, entry)   # an install from before the rename: its entry's devices and entities
     _clear_marketplace_restart(hass)
 
     async def _check_again() -> None:
@@ -128,7 +129,7 @@ async def async_setup_entry(hass, entry) -> bool:
     @callback
     def _on_entry_change(change, changed) -> None:
         """Any integration's config entry was added, removed or changed state."""
-        # An ordinary reload of Sextant passes through these states; a disabled one stays there.
+        # An ordinary reload of PitterPatter passes through these states; a disabled one stays there.
         if changed.domain == PARENT and (change is not ConfigEntryChange.UPDATED or changed.disabled_by
                                          or changed.state not in (ConfigEntryState.NOT_LOADED, *_HALFWAY)):
             entry.async_create_background_task(hass, _check_again(), f"{DOMAIN} check {PARENT}")
@@ -140,12 +141,12 @@ async def async_setup_entry(hass, entry) -> bool:
 
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _on_entry_change))
     entry.async_on_unload(hass.bus.async_listen("hot_reload", _on_hot_reload))
-    # After the listeners, so a change of Sextant while this waits is not missed.
+    # After the listeners, so a change of PitterPatter while this waits is not missed.
     try:
         await handover.take_over(hass, entry)
     # The next try goes on from here, but a removal that failed raises its first error again until a restart.
     except Exception as err:  # noqa: BLE001 - whatever stopped it, setup waits
-        raise ConfigEntryNotReady(f"Could not take the untracked people sensor over from Sextant: {err}") from err
+        raise ConfigEntryNotReady(f"Could not take the untracked people sensor over from PitterPatter: {err}") from err
 
     engine.reset()
     state = hass.data[DOMAIN] = {}
@@ -153,7 +154,7 @@ async def async_setup_entry(hass, entry) -> bool:
     try:
         api = link.core(hass)
         if api is None or api.interface not in INTERFACES or not link.usable(api):   # changed while this waited
-            raise ConfigEntryNotReady("Waiting for Sextant")
+            raise ConfigEntryNotReady("Waiting for PitterPatter")
         _register(hass, api, state, entry)
         entry.runtime_data = None   # what sensor.py says of its own setup, not what it said the time before
         await resources.async_load(hass, entry, _CODE_VERSION)

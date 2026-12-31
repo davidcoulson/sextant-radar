@@ -1,4 +1,4 @@
-"""The one module that talks to Sextant's core, through hass.data["sextant"]["api"], fetched anew each time."""
+"""The one module that talks to PitterPatter's core, through hass.data["pitterpatter"]["api"], fetched anew each time."""
 from .const import DOMAIN, PARENT
 
 # What api.py must have. A core without it keeps doing radar itself and the add-on waits.
@@ -9,7 +9,7 @@ _floors = (None, None, None)
 
 
 def core(hass):
-    """Sextant's interface while it is set up, else None."""
+    """PitterPatter's interface while it is set up, else None."""
     return (hass.data.get(PARENT) or {}).get("api")
 
 
@@ -58,7 +58,7 @@ def state(hass, entity_id):
 
 
 def room_presence(hass, rooms):
-    # Also called while unloading, when Sextant may have been reloaded into a release without it.
+    # Also called while unloading, when PitterPatter may have been reloaded into a release without it.
     if (api := core(hass)) is not None and usable(api):
         api.room_presence(DOMAIN, rooms)
 

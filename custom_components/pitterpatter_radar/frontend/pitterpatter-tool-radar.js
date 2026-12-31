@@ -1,7 +1,7 @@
-// The Edit page's mmWave tool (sextant-addons.js "tools").
-import { register } from "./sextant-register.js";
+// The Edit page's mmWave tool (pitterpatter-addons.js "tools").
+import { register } from "./pitterpatter-register.js";
 const PX_PER_M_FALLBACK = 40;   // the map's, when a floor has no scale
-import "./sextant-layer-radars.js";
+import "./pitterpatter-layer-radars.js";
 
 const CALIB_BOX = "display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(240,140,0,0.45); background: rgba(240,140,0,0.06);";
 
@@ -72,7 +72,7 @@ function create({ lit: { html, nothing }, ui, editor }) {
     },
 
     async start() {
-      const r = editor.hass ? await editor.hass.callWS({ type: "sextant/radar/devices" }).catch((e) => { editor.message(e?.message || String(e), 6000); return null; }) : null;
+      const r = editor.hass ? await editor.hass.callWS({ type: "pitterpatter/radar/devices" }).catch((e) => { editor.message(e?.message || String(e), 6000); return null; }) : null;
       this.devices = r?.devices || [];
       editor.map.setLayerData("radars", Object.fromEntries(this.devices.map((d) => [d.device_id, { name: d.name, range_m: d.range_m, fov_deg: d.fov_deg }])));
       editor.refresh();
@@ -106,7 +106,7 @@ function create({ lit: { html, nothing }, ui, editor }) {
       const f = editor.floor(), sel = editor.selection(), asked = this.asked;
       const item = sel?.kind === "radar" ? f?.radars?.[sel.index] : null;
       if (!item?.device_id || !item.cords) { this.noLive(); return; }
-      const r = await editor.hass.callWS({ type: "sextant/radar/targets", device_id: item.device_id, floor: f.name,
+      const r = await editor.hass.callWS({ type: "pitterpatter/radar/targets", device_id: item.device_id, floor: f.name,
         x: item.cords.x, y: item.cords.y, heading: item.heading || 0, flip: !!item.flip,
         height_m: item.height_m ?? null, room: item.room ?? null, mount: item.mount ?? null, z_ref: item.z_ref ?? null }).catch(() => null);
       if (editor.selection() !== sel || this.asked !== asked) return;
@@ -250,7 +250,7 @@ function create({ lit: { html, nothing }, ui, editor }) {
         <div class="muted small">${dev ? html`Sees ${fmtLen(dev.range_m, editor.hass)} out, ±${Math.round((dev.fov_deg || 120) / 2)}° either side (the range set on the device).${dev.installation_angle ? html` Its installation angle is set to ${dev.installation_angle}° on the device, which already turns the coordinates it reports: face this marker the way that turned frame points.` : nothing}` : "Pick the device, then turn the marker the way the sensor faces."}</div>
         ${item.device_id ? html`<div class="small"><b>${counted.length}</b> target${counted.length === 1 ? "" : "s"} right now${live.length > counted.length ? html` (and ${live.length - counted.length} outside the room)` : nothing}${live.length ? html` - the pink dots. ${ceiling ? "Walk across below it: the dot should follow you; if it goes the wrong way, turn the marker, and if it mirrors you, flip." : "Walk straight away from it: the dot should move along the wedge's centre line; if it goes off at an angle, turn the marker; if it moves the wrong way sideways, flip."}` : html` - walk in front of it to see yourself as a pink dot.`}</div>` : nothing}
         ${this.renderCalib(item, live, dev)}
-        <div class="muted small">Save the plan to put it to work: a thing whose Bluetooth fix is near a target is placed on the target, one still target and one still thing make a location pin, and a target nobody's device accounts for counts in sensor.sextant_untracked_people.</div>
+        <div class="muted small">Save the plan to put it to work: a thing whose Bluetooth fix is near a target is placed on the target, one still target and one still thing make a location pin, and a target nobody's device accounts for counts in sensor.pitterpatter_untracked_people.</div>
         <div class="row"><span class="grow"></span>${uiButton({ label: "Delete", kind: "danger", onClick: () => editor.remove() })}</div>
       </div>`;
     },
@@ -259,6 +259,6 @@ function create({ lit: { html, nothing }, ui, editor }) {
 
 register("tools", {
   id: "radar", order: 85, label: "mmWave", icon: "mdi:radar", kind: "radar", noun: "mmWave sensor",
-  tip: "Place an mmWave presence sensor (Everything Presence, Apollo R PRO-1) and set the way it faces. Its targets land on the plan: a thing near one is placed on it, one still target and one still thing make a location pin, and a target no thing accounts for is someone Sextant has no device for",
+  tip: "Place an mmWave presence sensor (Everything Presence, Apollo R PRO-1) and set the way it faces. Its targets land on the plan: a thing near one is placed on it, one still target and one still thing make a location pin, and a target no thing accounts for is someone PitterPatter has no device for",
   create,
 });

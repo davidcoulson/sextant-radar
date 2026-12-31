@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PitterPatter: Radar",
+        "description": "Add PitterPatter: Radar, which puts mmWave sensors on PitterPatter's plan: where people stand, who is not carrying a phone, and which rooms are occupied. It needs PitterPatter, and there is nothing to fill in."
+      }
+    }
+  },
+  "issues": {
+    "needs_missing": {
+      "title": "PitterPatter: Radar needs {name}",
+      "description": "{name} is not set up, or it is disabled. Install it from the Marketplace if it is not there yet ([its page on GitHub]({url})), then add or enable it under Settings > Devices & services."
+    },
+    "needs_too_old": {
+      "title": "PitterPatter: Radar needs a newer {name}",
+      "description": "PitterPatter: Radar needs {name} {minimum} or later. Update it from the Marketplace ([its page on GitHub]({url})). The version there is now: {installed}"
+    },
+    "needs_not_loaded": {
+      "title": "PitterPatter: Radar needs a restart",
+      "description": "PitterPatter: Radar needs {name} {minimum} or later, which is downloaded but not running yet. Restart Home Assistant to load it."
+    },
+    "needs_too_new": {
+      "title": "PitterPatter: Radar needs an update",
+      "description": "{name} {installed} is newer than this version of PitterPatter: Radar can work with. Update PitterPatter: Radar from the Marketplace."
+    }
+  }
+}

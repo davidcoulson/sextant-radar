@@ -6,6 +6,8 @@ from homeassistant.helpers import device_registry as dr
 from . import _parent_entries, engine
 from .const import CORE_DEVICE, DOMAIN, ENTITY_ID, UNIQUE_ID
 
+PARALLEL_UPDATES = 0  # nothing here is polled
+
 
 async def async_setup_entry(hass, entry, async_add_entities) -> None:
     """Make the sensor. entry.runtime_data says how it ended; left alone, it failed (__init__.py)."""
@@ -14,7 +16,7 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
                    if (found := registry.async_get_device_by_identifier(CORE_DEVICE, parent.entry_id))), None)
     if device is None:
         entry.runtime_data = "waiting"   # no failure: Home Assistant runs this again by itself
-        raise PlatformNotReady("Waiting for Sextant")
+        raise PlatformNotReady("Waiting for PitterPatter")
     sensor = UntrackedSensor()
     # Not device_info: a device belongs to one config entry, so that would make a second one.
     sensor.device_entry = device

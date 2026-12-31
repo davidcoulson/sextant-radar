@@ -4,11 +4,11 @@ An LD2450-type radar (Everything Presence Pro and Lite, Apollo R PRO-1) tracks
 up to three people and reports each as x/y in its own frame: y straight out
 from the sensor, x across it. Placed on the plan with the direction it faces,
 each target becomes a point on the floor, to a few tens of centimetres - far
-better than Bluetooth ranging manages. Sextant uses them three ways:
+better than Bluetooth ranging manages. PitterPatter uses them three ways:
 
 - a thing whose Bluetooth fix is near a target is placed on the target;
 - one target and one thing, both still, is a location pin nobody had to tap;
-- a target no thing claims is a person Sextant has no device for.
+- a target no thing claims is a person PitterPatter has no device for.
 
 Two radars that see the same person report a target each; within
 MERGE_RADIUS_M of each other they are one person (``merge``).
