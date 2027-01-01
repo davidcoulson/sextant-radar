@@ -450,6 +450,19 @@ def forget(entity):
         table.pop(entity, None)
 
 
+def floor_renamed(old, new):
+    """What the rooms hold of the radars' word, and the tracks, go on under the floor's new name."""
+    for key in [k for k in _room_presence_on if k[0] == old]:
+        _room_presence_on[(new, key[1])] = _room_presence_on.pop(key)
+    held = [*(_radar_frame.get("claims") or {}).values(), *(_radar_frame.get("targets") or []), *_radar_tracker.tracks]
+    for v in held:
+        if isinstance(v, dict):
+            if v.get("floor") == old:
+                v["floor"] = new
+        elif getattr(v, "floor", None) == old:
+            v.floor = new
+
+
 def floor_moved(floor):
     """Nothing held in the floor's old frame (a track, a claim) is used again."""
     on = lambda v: (v.get("floor") if isinstance(v, dict) else getattr(v, "floor", None)) == floor  # noqa: E731

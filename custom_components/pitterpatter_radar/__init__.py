@@ -72,7 +72,7 @@ def _register(hass, api, state: dict, entry) -> None:
         entry.async_on_unload(remove)
 
     link.register(api, keep, adjust_fix=partial(engine.adjust_fix, hass), forget=engine.forget,
-                  floor_moved=engine.floor_moved, radar_targets=lambda: engine.fresh_targets(time.time()),
+                  floor_moved=engine.floor_moved, floor_renamed=engine.floor_renamed, radar_targets=lambda: engine.fresh_targets(time.time()),
                   commands={"pitterpatter/radar/devices": commands.devices, "pitterpatter/radar/targets": commands.targets})
 
 

@@ -1,4 +1,6 @@
 """The one module that talks to PitterPatter's core, through hass.data["pitterpatter"]["api"], fetched anew each time."""
+import contextlib
+
 from .const import DOMAIN, PARENT
 
 # What api.py must have. A core without it keeps doing radar itself and the add-on waits.
@@ -94,11 +96,14 @@ async def release_entities(hass, entity_ids):
     await core(hass).release_entities(entity_ids)
 
 
-def register(api, keep, *, adjust_fix, forget, floor_moved, radar_targets, commands) -> None:
+def register(api, keep, *, adjust_fix, forget, floor_moved, radar_targets, commands, floor_renamed=None) -> None:
     """Give the core what it calls; ``keep`` takes each remover."""
     keep(api.register_hook(DOMAIN, "adjust_fix", lambda entity, floor, _layout: adjust_fix(entity, floor)))
     keep(api.register_hook(DOMAIN, "forget", forget))
     keep(api.register_hook(DOMAIN, "floor_moved", floor_moved))
     keep(api.register_hook(DOMAIN, "payload", lambda _what: {"radar_targets": radar_targets()}))
+    if floor_renamed:
+        with contextlib.suppress(ValueError):   # a PitterPatter from before floors could be renamed
+            keep(api.register_hook(DOMAIN, "floor_renamed", floor_renamed))
     for name, handler in commands.items():
         keep(api.register_command(name, handler))
