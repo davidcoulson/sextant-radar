@@ -251,6 +251,8 @@ _room_presence_on = {}
 # Track id -> the pet tag that claimed it: a held track keeps it, so a cat walking out of
 # reach does not leave a person behind for the hold.
 _radar_pet_claims = {}
+# Track id -> the thing that claimed it last reading: it keeps the track while it stays near (radars.pair).
+_radar_held = {}
 
 
 def _room_holds(floors):
@@ -331,15 +333,20 @@ async def _radar_cycle(hass, now=None):
     rows = [r for r in link.fixes(hass) if now - (r.get("updated") or 0) <= RADAR_FRESH_S]
     class_of = {r["ent"]: r.get("class") or "" for r in rows}
     radius_m = link.tuning(hass, "mmwave_pair_m")
+    owner_of = link.owners(hass)
     for floor in {t["floor"] for t in tracks}:
         scale = scales.get(floor) or 1.0
         mine = [(i, tuple(t["cords"])) for i, t in enumerate(tracks) if t["floor"] == floor]
         things = [(r["ent"], tuple(r.get("raw") or r.get("cords"))) for r in rows
                   if r.get("floor") == floor and (r.get("raw") or r.get("cords"))
                   and (r.get("robot") or class_of[r["ent"]] in RADAR_CLAIM_CLASSES)]
-        pairs, _free = radars_mod.pair(mine, things, radius_m * scale)
+        held = {i: _radar_held[tracks[i]["id"]] for i, _ in mine if tracks[i]["id"] in _radar_held}
+        in_state = lambda state: {i for i, _ in mine if tracks[i]["state"] == state}  # noqa: E731
+        pairs, _free = radars_mod.pair(mine, things, radius_m * scale, held, owner_of, in_state("held"), in_state("new"))
         for i, ent in pairs.items():
             tracks[i]["thing"] = ent
+    _radar_held.clear()
+    _radar_held.update({t["id"]: t["thing"] for t in tracks if t["thing"]})
     robots = {r["ent"] for r in rows if r.get("robot")}
     claims = {t["thing"]: t for t in tracks if t["thing"] and t["thing"] not in robots}
     _radar_frame = {"t": now, "targets": tracks, "claims": claims}
@@ -464,5 +471,5 @@ def reset() -> None:
     _radar_tracker = radars_mod.Tracker()
     _radar_pushed, _rooms_told, _first_reading, on_untracked = None, False, None, None
     untracked[:] = None, {}
-    for table in (_radar_still, _radar_last_pin, _room_presence_on, _radar_pet_claims):
+    for table in (_radar_still, _radar_last_pin, _room_presence_on, _radar_pet_claims, _radar_held):
         table.clear()

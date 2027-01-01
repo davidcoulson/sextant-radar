@@ -6,6 +6,7 @@ NEEDS = ("sections", "layout_version", "tuning", "state", "tap", "register_hook"
          "fixes", "room_presence", "add_pin", "room_polygons", "room_at", "floor_frame", "push")
 # (api, its layout_version) and the floors made of it: sections() copies, and the radars are read several times a second.
 _floors = (None, None, None)
+_owners = (None, None, {})
 
 
 def core(hass):
@@ -30,6 +31,17 @@ def floors(hass):
                         "presence_entity": z.get("presence_entity")} for z in f.get("zones") or [] if isinstance(z, dict)]}
             for f in stored]
     return _floors[2]
+
+
+def owners(hass):
+    """Thing -> the person it belongs to, for the things that have one. Read it, never change it."""
+    global _owners
+    api = core(hass)
+    version = api.layout_version()
+    if _owners[0] is not api or _owners[1] != version:
+        stored = api.sections("thing_owners").get("thing_owners")
+        _owners = api, version, {t: p for t, p in (stored if isinstance(stored, dict) else {}).items() if isinstance(p, str) and p.startswith("person.")}
+    return _owners[2]
 
 
 def room_polygons(hass, floor):

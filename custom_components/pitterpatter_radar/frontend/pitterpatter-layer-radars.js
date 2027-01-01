@@ -168,6 +168,7 @@ register("layers", {
 });
 register("layers", {
   id: "radar_targets", order: 30, place: "live", modes: ["live"], expert: true, draw: drawTargets,
+  toggle: { option: "radar_targets", label: "Radar targets", tip: "Where the mmWave radars see someone right now", icon: "mdi:radar" },
   live: ({ positions, floor }) => (positions?.radar_targets || []).filter((t) => t.floor === floor),
 });
 register("layers", { id: "radar_live", order: 31, place: "live", modes: ["edit"], draw: drawLive });

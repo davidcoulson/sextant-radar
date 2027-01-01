@@ -327,26 +327,57 @@ def merge(targets, radius):
         a["rooms"] |= b["rooms"]
 
 
-def pair(targets, things, radius):
+def pair(targets, things, radius, held=None, owner=None, lost=(), unverified=()):
     """One-to-one pairs of targets and things, nearest first, within ``radius``.
 
     ``targets`` is [(key, (x, y))], ``things`` [(key, (x, y))], both in the
     same units as ``radius``. Returns ({target key: thing key}, [unpaired
     target keys]). Greedy on distance, which for a handful of each is the
     same answer the optimal assignment gives in all but contrived layouts.
+
+    ``held`` is the last reading's {target key: thing key}: a pair stays
+    together while the thing is still within ``radius`` of its target. Bluetooth
+    cannot tell two people a couple of metres apart, so without this someone
+    walking in takes the target of whoever is already there whenever their
+    fix lands the nearer of the two.
+
+    ``lost`` are the target keys the radar no longer sees (a track in its
+    hold), ``unverified`` the ones it has only just seen, which may be a
+    reflection. A lost target keeps its thing only while no verified target
+    in view, that nobody has kept, is nearer to that thing: someone who sat
+    still, dropped out of view and shows up again a step away is a new
+    target, and their phone goes with it. The targets in view, verified or
+    not, are also paired before the lost ones, so a body in view is named
+    before the place where one used to be.
+
+    ``owner`` is {thing key: its person}: the things of one person take one
+    target between them, since a person is one body. A phone left on the
+    counter while its owner's watch is on their wrist across the room would
+    otherwise give their name to whoever sits down beside the phone.
     """
-    cand = sorted(
-        (math.hypot(tp[0] - hp[0], tp[1] - hp[1]), tk, hk)
-        for tk, tp in targets for hk, hp in things
-    )
+    t_at, h_at, owner = dict(targets), dict(things), owner or {}
     by_target, used = {}, set()
-    for d, tk, hk in cand:
-        if d > radius:
-            break
-        if tk in by_target or hk in used:
-            continue
+
+    def take(tk, hk):
         by_target[tk] = hk
         used.add(hk)
+        if hk in owner:
+            used.update(k for k, who in owner.items() if who == owner[hk])
+
+    def apart(tk, hk):
+        return math.hypot(t_at[tk][0] - h_at[hk][0], t_at[tk][1] - h_at[hk][1])
+
+    for tk, hk in sorted((held or {}).items(), key=lambda kv: kv[0] in lost):   # the targets in view first
+        if tk not in t_at or hk not in h_at or hk in used or (d := apart(tk, hk)) > radius:
+            continue
+        if tk in lost and any(o not in lost and o not in unverified and o not in by_target and apart(o, hk) < d for o in t_at):
+            continue
+        take(tk, hk)
+    cand = sorted((tk in lost, d, tk, hk) for tk in t_at for hk in h_at if (d := apart(tk, hk)) <= radius)
+    for _lost, _d, tk, hk in cand:
+        if tk in by_target or hk in used:
+            continue
+        take(tk, hk)
     return by_target, [tk for tk, _p in targets if tk not in by_target]
 
 
